@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">AI Studio</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_compare">Compare</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_account">Account</string>
+    <string name="auth_title">AI Studio Workbench</string>
+    <string name="auth_subtitle">Craft system instructions, compare Gemini models side-by-side, and organize prompt chains into projects.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="prompt_hint">Write a prompt or attach an image…</string>
+    <string name="compare_prompt_hint">Enter one prompt to run on both models simultaneously…</string>
+    <string name="system_instruction_title">System Instructions</string>
+    <string name="run_settings_title">Run Settings</string>
+    <string name="save_prompt_title">Save Prompt Chain</string>
+    <string name="new_session">New Prompt</string>
+    <string name="cd_hero_banner">AI Studio geometric workspace illustration</string>
+    <string name="cd_attach_image">Attach image from photo picker</string>
+    <string name="cd_remove_image">Remove attached image</string>
+    <string name="cd_send_prompt">Run prompt</string>
+    <string name="cd_stop_generation">Stop generation</string>
+    <string name="cd_copy_response">Copy response</string>
+    <string name="cd_save_session">Save prompt chain to project</string>
+    <string name="cd_system_instructions">Edit system instructions</string>
+    <string name="cd_run_settings">Configure model parameters</string>
+    <string name="cd_new_session">Start new prompt session</string>
+    <string name="cd_toggle_star">Toggle favorite</string>
+    <string name="cd_delete_prompt">Delete saved prompt</string>
+    <string name="cd_user_avatar">Signed-in user avatar</string>
+    <string name="cd_create_project">Create new project</string>
+    <string name="cd_swap_models">Swap Model A and Model B</string>
+    <string name="cd_model_history">Open model execution history</string>
+    <string name="cd_token_counter">Inspect token counter breakdown</string>
+    <string name="cd_clear_history">Clear all model history</string>
+</resources>

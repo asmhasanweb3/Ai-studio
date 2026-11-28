@@ -1,0 +1,6 @@
+{
+  "name": "AI Studio",
+  "description": "Mobile AI prompt workbench and Gemini studio for crafting system instructions, testing models, analyzing images, and saving prompt sessions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

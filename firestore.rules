@@ -1,0 +1,379 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSupportedModel(modelId) {
+      return modelId in ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-argon'];
+    }
+
+    function isValidRuntimeModelId(modelId) {
+      return modelId is string &&
+             modelId.size() >= 1 &&
+             modelId.size() <= 128 &&
+             modelId.matches('^[a-zA-Z0-9._:/\\-]+$') &&
+             !modelId.matches('^gemini-(1\\.|2\\.0|2\\.5).*');
+    }
+
+    function isSupportedProviderProtocol(protocol) {
+      return protocol in ['OPENAI_COMPATIBLE', 'ANTHROPIC'];
+    }
+
+    function isValidCustomProvider(data) {
+      return data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 60 &&
+             data.protocol is string &&
+             isSupportedProviderProtocol(data.protocol) &&
+             data.baseUrl is string &&
+             data.baseUrl.size() >= 10 &&
+             data.baseUrl.size() <= 300 &&
+             data.baseUrl.matches('^https://[^\\s/$.?#].[^\\s]*$') &&
+             data.modelId is string &&
+             isValidRuntimeModelId(data.modelId);
+    }
+
+    function isSupportedCategory(category) {
+      return category in ['General', 'Coding', 'Vision', 'Writing', 'Data'];
+    }
+
+    function isSupportedColorTag(colorTag) {
+      return colorTag in ['Cobalt', 'Cyan', 'Amber', 'Emerald', 'Violet'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             data.defaultModel is string &&
+             isSupportedModel(data.defaultModel) &&
+             (data.defaultTemperature is float || data.defaultTemperature is int) &&
+             data.defaultTemperature >= 0.0 &&
+             data.defaultTemperature <= 2.0;
+    }
+
+    function isValidStudioProject(data) {
+      return data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 80 &&
+             data.description is string &&
+             data.description.size() <= 300 &&
+             data.colorTag is string &&
+             isSupportedColorTag(data.colorTag) &&
+             data.defaultModelId is string &&
+             isSupportedModel(data.defaultModelId) &&
+             (data.defaultTemperature is float || data.defaultTemperature is int) &&
+             data.defaultTemperature >= 0.0 &&
+             data.defaultTemperature <= 2.0 &&
+             data.starred is bool;
+    }
+
+    function isValidSavedPrompt(data) {
+      return data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             data.projectId is string &&
+             data.projectId.size() <= 128 &&
+             (data.projectId == '' || isValidId(data.projectId)) &&
+             data.chainOrder is int &&
+             data.chainOrder >= 0 &&
+             data.chainOrder <= 10000 &&
+             data.promptText is string &&
+             data.promptText.size() <= 12000 &&
+             data.systemInstruction is string &&
+             data.systemInstruction.size() <= 4000 &&
+             data.modelId is string &&
+             isValidRuntimeModelId(data.modelId) &&
+             (data.temperature is float || data.temperature is int) &&
+             data.temperature >= 0.0 &&
+             data.temperature <= 2.0 &&
+             (data.topP is float || data.topP is int) &&
+             data.topP >= 0.05 &&
+             data.topP <= 1.0 &&
+             data.maxOutputTokens is int &&
+             data.maxOutputTokens >= 128 &&
+             data.maxOutputTokens <= 8192 &&
+             data.jsonMode is bool &&
+             data.starred is bool &&
+             data.category is string &&
+             isSupportedCategory(data.category) &&
+             data.lastResponsePreview is string &&
+             data.lastResponsePreview.size() <= 4000 &&
+             data.turnCount is int &&
+             data.turnCount >= 0 &&
+             data.turnCount <= 500;
+    }
+
+    function isValidSavedMessage(data) {
+      return data.role in ['user', 'model'] &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 16000 &&
+             data.modelId is string &&
+             data.modelId.size() <= 128 &&
+             data.orderIndex is int &&
+             data.orderIndex >= 0 &&
+             data.orderIndex <= 1000;
+    }
+
+    function isValidModelRun(data) {
+      return data.modelId is string &&
+             isValidRuntimeModelId(data.modelId) &&
+             data.sourceMode in ['Studio', 'Compare'] &&
+             data.promptPreview is string &&
+             data.promptPreview.size() >= 1 &&
+             data.promptPreview.size() <= 500 &&
+             data.responsePreview is string &&
+             data.responsePreview.size() <= 1000 &&
+             data.systemInstruction is string &&
+             data.systemInstruction.size() <= 1000 &&
+             (data.temperature is float || data.temperature is int) &&
+             data.temperature >= 0.0 &&
+             data.temperature <= 2.0 &&
+             (data.topP is float || data.topP is int) &&
+             data.topP >= 0.05 &&
+             data.topP <= 1.0 &&
+             data.maxOutputTokens is int &&
+             data.maxOutputTokens >= 128 &&
+             data.maxOutputTokens <= 8192 &&
+             data.jsonMode is bool &&
+             data.promptTokens is int &&
+             data.promptTokens >= 0 &&
+             data.promptTokens <= 2000000 &&
+             data.outputTokens is int &&
+             data.outputTokens >= 0 &&
+             data.outputTokens <= 2000000 &&
+             data.totalTokens is int &&
+             data.totalTokens >= 0 &&
+             data.totalTokens <= 4000000 &&
+             data.latencyMs is int &&
+             data.latencyMs >= 0 &&
+             data.latencyMs <= 600000 &&
+             data.status in ['success', 'error'] &&
+             data.projectId is string &&
+             data.projectId.size() <= 128 &&
+             (data.projectId == '' || isValidId(data.projectId));
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'defaultModel', 'defaultTemperature', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'defaultModel', 'defaultTemperature', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultModel', 'defaultTemperature', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().keys().hasAll([
+                           'name', 'description', 'colorTag', 'defaultModelId',
+                           'defaultTemperature', 'starred', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'name', 'description', 'colorTag', 'defaultModelId',
+                           'defaultTemperature', 'starred', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidStudioProject(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidStudioProject(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         (
+                           // Action: Toggle Starred
+                           incoming().diff(existing()).affectedKeys().hasOnly(['starred', 'updatedAt']) ||
+                           // Action: Rename / Update Project Details & Config
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'description', 'colorTag', 'defaultModelId',
+                             'defaultTemperature', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      match /prompts/{promptId} {
+        allow get: if isOwner(userId) && isValidId(promptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(promptId) &&
+                         incoming().keys().hasAll([
+                           'title', 'projectId', 'chainOrder', 'promptText', 'systemInstruction',
+                           'modelId', 'temperature', 'topP', 'maxOutputTokens', 'jsonMode',
+                           'starred', 'category', 'lastResponsePreview', 'turnCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'title', 'projectId', 'chainOrder', 'promptText', 'systemInstruction',
+                           'modelId', 'temperature', 'topP', 'maxOutputTokens', 'jsonMode',
+                           'starred', 'category', 'lastResponsePreview', 'turnCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidSavedPrompt(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(promptId) &&
+                         isValidSavedPrompt(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         (
+                           // Action: Toggle Starred
+                           incoming().diff(existing()).affectedKeys().hasOnly(['starred', 'updatedAt']) ||
+                           // Action: Rename or Reorganize into Project
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'projectId', 'chainOrder', 'updatedAt']) ||
+                           // Action: Detach from deleted project
+                           incoming().diff(existing()).affectedKeys().hasOnly(['projectId', 'updatedAt']) ||
+                           // Action: Save Full Session Update
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'projectId', 'chainOrder', 'promptText', 'systemInstruction',
+                             'modelId', 'temperature', 'topP', 'maxOutputTokens', 'jsonMode',
+                             'starred', 'category', 'lastResponsePreview', 'turnCount',
+                             'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(promptId);
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(promptId) && isValidId(messageId);
+          allow list: if isOwner(userId) && isValidId(promptId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(promptId) &&
+                           isValidId(messageId) &&
+                           incoming().keys().hasAll(['role', 'text', 'modelId', 'orderIndex', 'createdAt']) &&
+                           incoming().keys().hasOnly(['role', 'text', 'modelId', 'orderIndex', 'createdAt']) &&
+                           incoming().createdAt is timestamp &&
+                           incoming().createdAt <= request.time &&
+                           isValidSavedMessage(incoming()) &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/prompts/$(promptId));
+
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(promptId) && isValidId(messageId);
+        }
+      }
+
+      match /model_runs/{runId} {
+        allow get: if isOwner(userId) && isValidId(runId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(runId) &&
+                         incoming().keys().hasAll([
+                           'modelId', 'sourceMode', 'promptPreview', 'responsePreview',
+                           'systemInstruction', 'temperature', 'topP', 'maxOutputTokens',
+                           'jsonMode', 'promptTokens', 'outputTokens', 'totalTokens',
+                           'latencyMs', 'status', 'projectId', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'modelId', 'sourceMode', 'promptPreview', 'responsePreview',
+                           'systemInstruction', 'temperature', 'topP', 'maxOutputTokens',
+                           'jsonMode', 'promptTokens', 'outputTokens', 'totalTokens',
+                           'latencyMs', 'status', 'projectId', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         isValidModelRun(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(runId);
+      }
+
+      match /custom_providers/{providerId} {
+        allow get: if isOwner(userId) && isValidId(providerId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(providerId) &&
+                         incoming().keys().hasAll([
+                           'name', 'protocol', 'baseUrl', 'modelId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'name', 'protocol', 'baseUrl', 'modelId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidCustomProvider(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(providerId) &&
+                         incoming().keys().hasAll([
+                           'name', 'protocol', 'baseUrl', 'modelId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'name', 'protocol', 'baseUrl', 'modelId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCustomProvider(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'protocol', 'baseUrl', 'modelId', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(providerId);
+      }
+    }
+  }
+}

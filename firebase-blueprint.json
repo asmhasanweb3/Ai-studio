@@ -1,0 +1,367 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Studio preferences and workspace profile for an authenticated AI Studio user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the studio account panel."
+        },
+        "defaultModel": {
+          "type": "string",
+          "enum": ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-argon"],
+          "description": "Default Gemini model selected when starting a new workbench session."
+        },
+        "defaultTemperature": {
+          "type": "number",
+          "description": "Default sampling temperature between 0.0 and 2.0."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "defaultModel", "defaultTemperature", "createdAt", "updatedAt"]
+    },
+    "StudioProject": {
+      "title": "StudioProject",
+      "description": "A workspace project folder that organizes AI prompt chains and default model configurations.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "User-assigned project name."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short summary of the project's purpose."
+        },
+        "colorTag": {
+          "type": "string",
+          "enum": ["Cobalt", "Cyan", "Amber", "Emerald", "Violet"],
+          "description": "Visual accent tag for the project card."
+        },
+        "defaultModelId": {
+          "type": "string",
+          "enum": ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-argon"],
+          "description": "Default Gemini model for new prompt chains created inside this project."
+        },
+        "defaultTemperature": {
+          "type": "number",
+          "description": "Default sampling temperature for prompt chains inside this project."
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether the user pinned this project."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "colorTag",
+        "defaultModelId",
+        "defaultTemperature",
+        "starred",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedPrompt": {
+      "title": "SavedPrompt",
+      "description": "A saved AI Studio prompt chain, model configuration, and conversation summary.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "User-assigned title for the saved prompt chain."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Optional parent StudioProject ID, or empty string if unorganized."
+        },
+        "chainOrder": {
+          "type": "integer",
+          "description": "Order index of this prompt chain within its project."
+        },
+        "promptText": {
+          "type": "string",
+          "description": "Primary or latest user prompt text."
+        },
+        "systemInstruction": {
+          "type": "string",
+          "description": "System instruction guiding the Gemini model persona and rules."
+        },
+        "modelId": {
+          "type": "string",
+          "description": "Selected Gemini or custom provider model identifier."
+        },
+        "temperature": {
+          "type": "number",
+          "description": "Sampling temperature between 0.0 and 2.0."
+        },
+        "topP": {
+          "type": "number",
+          "description": "Nucleus sampling Top-P between 0.05 and 1.0."
+        },
+        "maxOutputTokens": {
+          "type": "integer",
+          "description": "Maximum output token limit between 128 and 8192."
+        },
+        "jsonMode": {
+          "type": "boolean",
+          "description": "Whether structured JSON response mode is active."
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether the user pinned or starred this prompt."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["General", "Coding", "Vision", "Writing", "Data"],
+          "description": "Prompt category tag."
+        },
+        "lastResponsePreview": {
+          "type": "string",
+          "description": "Preview of the most recent model output."
+        },
+        "turnCount": {
+          "type": "integer",
+          "description": "Number of conversation turns stored in this session."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "title",
+        "projectId",
+        "chainOrder",
+        "promptText",
+        "systemInstruction",
+        "modelId",
+        "temperature",
+        "topP",
+        "maxOutputTokens",
+        "jsonMode",
+        "starred",
+        "category",
+        "lastResponsePreview",
+        "turnCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedMessage": {
+      "title": "SavedMessage",
+      "description": "Individual conversation turn inside a saved AI Studio prompt chain.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Message author role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content."
+        },
+        "modelId": {
+          "type": "string",
+          "description": "Model ID used to generate this turn, or empty for user turns."
+        },
+        "orderIndex": {
+          "type": "integer",
+          "description": "Zero-based sequence index in the conversation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["role", "text", "modelId", "orderIndex", "createdAt"]
+    },
+    "ModelRunHistory": {
+      "title": "ModelRunHistory",
+      "description": "Immutable execution history record with model configuration, token counts, and latency metrics.",
+      "type": "object",
+      "properties": {
+        "modelId": {
+          "type": "string",
+          "description": "Gemini or custom provider model identifier used for this run."
+        },
+        "sourceMode": {
+          "type": "string",
+          "enum": ["Studio", "Compare"],
+          "description": "Whether the run originated from Studio or Compare."
+        },
+        "promptPreview": {
+          "type": "string",
+          "description": "Preview of the prompt sent to the model."
+        },
+        "responsePreview": {
+          "type": "string",
+          "description": "Preview of the generated response or error summary."
+        },
+        "systemInstruction": {
+          "type": "string",
+          "description": "System instruction active during this run."
+        },
+        "temperature": {
+          "type": "number",
+          "description": "Sampling temperature between 0.0 and 2.0."
+        },
+        "topP": {
+          "type": "number",
+          "description": "Top-P sampling value between 0.05 and 1.0."
+        },
+        "maxOutputTokens": {
+          "type": "integer",
+          "description": "Configured max output token limit between 128 and 8192."
+        },
+        "jsonMode": {
+          "type": "boolean",
+          "description": "Whether structured JSON output was enabled."
+        },
+        "promptTokens": {
+          "type": "integer",
+          "description": "Input prompt token count."
+        },
+        "outputTokens": {
+          "type": "integer",
+          "description": "Generated output candidate token count."
+        },
+        "totalTokens": {
+          "type": "integer",
+          "description": "Total tokens consumed by this run."
+        },
+        "latencyMs": {
+          "type": "integer",
+          "description": "End-to-end inference duration in milliseconds."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "error"],
+          "description": "Execution outcome status."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Optional associated StudioProject ID, or empty string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "modelId",
+        "sourceMode",
+        "promptPreview",
+        "responsePreview",
+        "systemInstruction",
+        "temperature",
+        "topP",
+        "maxOutputTokens",
+        "jsonMode",
+        "promptTokens",
+        "outputTokens",
+        "totalTokens",
+        "latencyMs",
+        "status",
+        "projectId",
+        "createdAt"
+      ]
+    },
+    "CustomProvider": {
+      "title": "CustomProvider",
+      "description": "Non-secret endpoint metadata for a custom third-party AI provider. API keys are never stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "User-assigned label for the provider or model preset."
+        },
+        "protocol": {
+          "type": "string",
+          "enum": ["OPENAI_COMPATIBLE", "ANTHROPIC"],
+          "description": "Wire protocol format for the endpoint."
+        },
+        "baseUrl": {
+          "type": "string",
+          "description": "HTTPS base URL or endpoint URL for the provider."
+        },
+        "modelId": {
+          "type": "string",
+          "description": "Target model identifier sent in requests."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["name", "protocol", "baseUrl", "modelId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user AI Studio workspace preferences."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/StudioProject" },
+      "description": "User-owned workspace projects organizing AI prompt chains and model configs."
+    },
+    "/users/{userId}/prompts/{promptId}": {
+      "schema": { "$ref": "#/entities/SavedPrompt" },
+      "description": "Saved prompt chains and model configurations owned by the user."
+    },
+    "/users/{userId}/prompts/{promptId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SavedMessage" },
+      "description": "Saved conversation turns belonging to a user's prompt chain."
+    },
+    "/users/{userId}/model_runs/{runId}": {
+      "schema": { "$ref": "#/entities/ModelRunHistory" },
+      "description": "Per-user execution history log with model parameters, latency, and token metrics."
+    },
+    "/users/{userId}/custom_providers/{providerId}": {
+      "schema": { "$ref": "#/entities/CustomProvider" },
+      "description": "User-configured third-party provider endpoint metadata (keys stored locally in Android Keystore)."
+    }
+  }
+}
